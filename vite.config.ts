@@ -143,7 +143,7 @@ export const inlinedBinary = (): Plugin => {
 
                 for (const [placeholder, payload] of payloads) {
                     // Function form so that "$" patterns in the payload aren't treated as replacement patterns
-                    item.code = item.code.replaceAll(placeholder, payload);
+                    item.code = item.code.replaceAll(placeholder, () => payload);
                 }
             }
         },
