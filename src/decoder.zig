@@ -395,7 +395,8 @@ inline fn decodePacketInternal(decoder: *Decoder, frame: *Frame) misc.Convertibl
         @as(f32, @floatFromInt(@as(u32, 1) << @as(u5, @intCast(frame.bit_depth - native_bit_depth))))
     else
         1 / @as(f32, @floatFromInt(@as(u32, 1) << @as(u5, @intCast(native_bit_depth - frame.bit_depth))));
-    decoder.dc_offset = output_value_scaling * (comptime 4096 / (S[0] * S[0]));
+    decoder.dc_offset = output_value_scaling * (comptime 4096 / (S[0] * S[0])) +
+        0.5; // Turns the float->int truncation into rounding; important!
 
     // Fold the dequantization, AAN scaling factors and bit depth scaling into a single matrix
     inline for (0..8) |x| {
