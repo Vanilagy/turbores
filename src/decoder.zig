@@ -2686,8 +2686,8 @@ fn storeReducedPlane(
 ) void {
     const n = 8 >> log2_downscale;
     const max_value: f32 = @floatFromInt((@as(u32, 1) << @as(u5, @intCast(task.frame.bit_depth))) - 1);
-    // +0.5 rounds to nearest in the truncating float->int conversion below
-    const dc_offset = task.decoder.dc_offset + 0.5;
+    // The same DC offset as the full-resolution path, so both paths round the same way
+    const dc_offset = task.decoder.dc_offset;
     const plane_width = if (is_chroma and log2_blocks_per_macroblock == 1) task.frame.coded_width >> 1 else task.frame.coded_width;
     const stride = plane_width << row_stride_shift;
     const out = std.mem.bytesAsSlice(E, frame_data);

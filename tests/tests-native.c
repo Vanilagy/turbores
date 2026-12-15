@@ -313,6 +313,7 @@ static int runDownscaleCase(const TestCase *test_case, uint32_t threads) {
         if (test_case->scan_type == TURBORES_SCAN_TYPE_PROGRESSIVE) {
             const uint16_t *reduced_luma = (const uint16_t *) turbores_frame_data_ptr(reduced);
             double squared_error = 0;
+            double signed_error = 0;
             for (uint32_t y = 0; y < height / s; y++) {
                 for (uint32_t x = 0; x < width / s; x++) {
                     double sum = 0;
@@ -323,14 +324,25 @@ static int runDownscaleCase(const TestCase *test_case, uint32_t threads) {
                     }
                     const double error = reduced_luma[(size_t) y * (width / s) + x] - sum / (s * s);
                     squared_error += error * error;
+                    signed_error += error;
                 }
             }
             const double rmse = sqrt(squared_error / ((double) (width / s) * (height / s)));
+            const double mean_error = signed_error / ((double) (width / s) * (height / s));
             if (rmse > max_rmse[log2_downscale]) {
                 fprintf(
                     stderr,
                     "FAILED: %s 1/%u (threads %u): luma RMSE %.2f against a box downscale (limit %.2f)\n",
                     test_case->name, s, threads, rmse, max_rmse[log2_downscale]
+                );
+                failures++;
+            }
+            // Both paths must round the same way: a half-step offset between them shows up as a mean error near 0.5
+            if (fabs(mean_error) > 0.25) {
+                fprintf(
+                    stderr,
+                    "FAILED: %s 1/%u (threads %u): luma mean error %.3f against a box downscale (limit 0.25)\n",
+                    test_case->name, s, threads, mean_error
                 );
                 failures++;
             }
